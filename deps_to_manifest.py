@@ -131,10 +131,13 @@ def convert_deps_to_manifest(deps_path, output_manifest, output_cipd):
 
         proj_path = path
 
+        if proj_name.endswith(".git"):
+            proj_name = proj_name[:-4]
+
         projects.append(
             {
                 "path": proj_path,
-                "name": proj_name.rstrip(".git"),
+                "name": proj_name,
                 "remote": remote_name,
                 "revision": revision,
             }
@@ -145,11 +148,6 @@ def convert_deps_to_manifest(deps_path, output_manifest, output_cipd):
         remote_elem = ET.SubElement(manifest, "remote")
         remote_elem.set("name", r_name)
         remote_elem.set("fetch", r_fetch)
-
-    # 写入 <default> 节点
-    default_elem = ET.SubElement(manifest, "default")
-    default_elem.set("revision", "main")
-    default_elem.set("sync-j", "4")
 
     # 3. 写入 <project> 节点
     for p in projects:

@@ -63,7 +63,7 @@ def main():
     
     gclient_entries_path = os.path.join(workspace_dir, ".gclient_entries")
     with open(gclient_entries_path, "w", encoding="utf-8") as f:
-        f.write('entries = {".": "https://github.com/yoofa/avp.git", "avp": "https://github.com/yoofa/avp.git", "base": "https://github.com/yoofa/base.git", "media": "https://github.com/yoofa/media.git", "third_party": "https://github.com/yoofa/ave_third_party.git", "build": "https://chromium.googlesource.com/chromium/src/build", "buildtools": "https://chromium.googlesource.com/chromium/src/buildtools", "testing": "https://chromium.googlesource.com/chromium/src/testing"}\n')
+        f.write('entries = {".": "https://github.com/yoofa/avp.git", "avp": "https://github.com/yoofa/avp.git", "base": "https://github.com/yoofa/base.git", "media": "https://github.com/yoofa/media.git", "third_party": "https://github.com/yoofa/ave_third_party.git", "build": "https://chromium.googlesource.com/chromium/src/build", "buildtools": "https://chromium.googlesource.com/chromium/src/buildtools", "testing": "https://chromium.googlesource.com/chromium/src/testing", "out": "https://github.com/yoofa/avp.git"}\n')
     print("Generated .gclient and .gclient_entries helper files.")
 
     print("✅ Post-sync hooks completed successfully!")

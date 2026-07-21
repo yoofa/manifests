@@ -18,11 +18,6 @@
   <project path="avp" name="avp" revision="master">
     <linkfile src="avp.gni" dest="avp.gni" />
     <linkfile src="test" dest="test" />
-    <linkfile src="api" dest="api" />
-    <linkfile src="core" dest="core" />
-    <linkfile src="demuxer" dest="demuxer" />
-    <linkfile src="content_source" dest="content_source" />
-    <linkfile src="sdk" dest="sdk" />
     <linkfile src="examples" dest="examples" />
   </project>
 

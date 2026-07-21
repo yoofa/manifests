@@ -61,10 +61,44 @@ def main():
     with open(gclient_path, "w", encoding="utf-8") as f:
         f.write('solutions = [{"name": "avp", "url": "https://github.com/yoofa/avp.git", "deps_file": "DEPS", "managed": False}]\n')
     
+    # Collect dynamic entries from repo list and cipd manifest
+    entries_dict = {
+        ".": "https://github.com/yoofa/avp.git",
+        "out": "https://github.com/yoofa/avp.git"
+    }
+
+    # A. Add Git project paths from 'repo list'
+    try:
+        res = subprocess.run(["repo", "list"], capture_output=True, text=True)
+        if res.returncode == 0:
+            for line in res.stdout.splitlines():
+                if " : " in line:
+                    path = line.split(" : ")[0].strip()
+                    if path:
+                        entries_dict[path] = "https://github.com/yoofa/" + path
+    except Exception as e:
+        print(f"Warning: Failed to run repo list: {e}", file=sys.stderr)
+
+    # B. Add CIPD subdirectories from cipd_manifest.ensure
+    if os.path.exists(ensure_file):
+        try:
+            with open(ensure_file, "r", encoding="utf-8") as f:
+                for line in f:
+                    if line.startswith("@Subdir "):
+                        subdir = line.split("@Subdir ")[1].strip()
+                        if subdir:
+                            entries_dict[subdir] = "cipd_package"
+        except Exception as e:
+            print(f"Warning: Failed to parse cipd_manifest.ensure: {e}", file=sys.stderr)
+
+    # Write dynamically generated entries to .gclient_entries
     gclient_entries_path = os.path.join(workspace_dir, ".gclient_entries")
     with open(gclient_entries_path, "w", encoding="utf-8") as f:
-        f.write('entries = {".": "https://github.com/yoofa/avp.git", "avp": "https://github.com/yoofa/avp.git", "base": "https://github.com/yoofa/base.git", "media": "https://github.com/yoofa/media.git", "third_party": "https://github.com/yoofa/ave_third_party.git", "build": "https://chromium.googlesource.com/chromium/src/build", "buildtools": "https://chromium.googlesource.com/chromium/src/buildtools", "testing": "https://chromium.googlesource.com/chromium/src/testing", "out": "https://github.com/yoofa/avp.git"}\n')
-    print("Generated .gclient and .gclient_entries helper files.")
+        f.write("entries = {\n")
+        for k, v in sorted(entries_dict.items()):
+            f.write(f"  {repr(k)}: {repr(v)},\n")
+        f.write("}\n")
+    print(f"Dynamically generated .gclient_entries with {len(entries_dict)} entries.")
 
     print("✅ Post-sync hooks completed successfully!")
 

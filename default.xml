@@ -23,6 +23,7 @@
     <linkfile src="demuxer" dest="demuxer" />
     <linkfile src="content_source" dest="content_source" />
     <linkfile src="sdk" dest="sdk" />
+    <linkfile src="examples" dest="examples" />
   </project>
 
   <!-- chromium build -->

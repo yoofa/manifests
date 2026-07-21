@@ -1,0 +1,39 @@
+<?xml version="1.0" ?>
+<manifest>
+  <remote name="github" fetch="https://github.com/" clone-depth="1" />
+  <remote name="chromium" fetch="https://chromium.googlesource.com/" clone-depth="1" />
+  <remote name="android" fetch="https://android.googlesource.com/" clone-depth="1" />
+
+  <project path="third_party/openssl" name="yoofa/third_party_openssl" remote="github" revision="cebc6ad07de0de260d41771692b216574c61d677"/>
+
+  <project path="third_party/utfcpp/src" name="nemtrif/utfcpp" remote="github" revision="main"/>
+  <project path="third_party/libebml/src" name="Matroska-Org/libebml" remote="github" revision="main"/>
+  <project path="third_party/libmatroska/src" name="Matroska-Org/libmatroska" remote="github" revision="main"/>
+
+  <project path="build" name="chromium/src/build" remote="chromium" revision="64e296c42a93fbd27acc9a94713e4289273409b2"/>
+  <project path="buildtools" name="chromium/src/buildtools" remote="chromium" revision="a660247d3c14a172b74b8e832ba1066b30183c97"/>
+  <project path="testing" name="chromium/src/testing" remote="chromium" revision="63412fdcdfe281e6b9531a5e1086a59c0b9e6909"/>
+  <project path="tools" name="chromium/src/tools" remote="chromium" revision="6820cc03cc8a4b1fb99747f30e8249d138a70981"/>
+  <project path="third_party/depot_tools" name="chromium/tools/depot_tools" remote="chromium" revision="80d1969422e75e8e9eecafa46074074b289e2568"/>
+
+  <project path="third_party/clang-format/script" name="external/github.com/llvm/llvm-project/clang/tools/clang-format" remote="chromium" revision="37f6e68a107df43b7d7e044fd36a13cbae3413f2"/>
+  <project path="third_party/libc++/src" name="external/github.com/llvm/llvm-project/libcxx" remote="chromium" revision="2e25154d49c29fa9aa42c30ad4a027bd30123434"/>
+  <project path="third_party/libc++abi/src" name="external/github.com/llvm/llvm-project/libcxxabi" remote="chromium" revision="8205ccf0f23545ebcd8846363ea1d29e77917a22"/>
+  <project path="third_party/llvm-libc/src" name="external/github.com/llvm/llvm-project/libc" remote="chromium" revision="12809bfa855813dcef51871e2ee3155e53ed35ea"/>
+  <project path="third_party/libunwind/src" name="external/github.com/llvm/llvm-project/libunwind" remote="chromium" revision="e55d8cf51c6db1fdd4bb56c158945ec59772c8ee"/>
+
+  <project path="third_party/googletest/src" name="google/googletest" remote="github" revision="2b6b042a77446ff322cd7522ca068d9f2a21c1d1"/>
+  <project path="third_party/re2/src" name="google/re2" remote="github" revision="6dcd83d60f7944926bfd308cc13979fc53dd69ca"/>
+  <project path="third_party/google_benchmark/src" name="google/benchmark" remote="github" revision="761305ec3b33abf30e08d50eb829e19a802581cc"/>
+  <project path="third_party/google-truth/src" name="google/truth" remote="github" revision="33387149b465f82712a817e6744847fe136949b3"/>
+  <project path="third_party/jsoncpp/source" name="open-source-parsers/jsoncpp" remote="github" revision="42e892d96e47b1f6e29844cc705e148ec4856448"/>
+  <project path="third_party/perfetto" name="platform/external/perfetto" remote="android" revision="a0c2bc7919f7467cf4a8287c8389c3f96a3fcbac"/>
+  <project path="third_party/protobuf-javascript/src" name="protocolbuffers/protobuf-javascript" remote="github" revision="e34549db516f8712f678fcd4bc411613b5cc5295"/>
+  <project path="third_party/libsrtp" name="chromium/deps/libsrtp" remote="chromium" revision="a52756acb1c5e133089c798736dd171567df11f5"/>
+  <project path="third_party/catapult" name="catapult" remote="chromium" revision="b15611f18b506cf9dbc03e9bf87dbc8df549ccce"/>
+  <project path="third_party/ffmpeg" name="chromium/third_party/ffmpeg" remote="chromium" revision="d10a0f8bf5ddcce572df95105152bc74041cae0c"/>
+  <project path="third_party/nasm" name="chromium/deps/nasm" remote="chromium" revision="f477acb1049f5e043904b87b825c5915084a9a29"/>
+  <project path="third_party/libyuv" name="libyuv/libyuv" remote="chromium" revision="10592b60c0b2c33210b7752454253dc2625b4305"/>
+  <project path="third_party/libjpeg_turbo" name="chromium/deps/libjpeg_turbo" remote="chromium" revision="927aabfcd26897abb9776ecf2a6c38ea5bb52ab6"/>
+  <project path="third_party/colorama/src" name="external/colorama" remote="chromium" revision="3de9f013df4b470069d03d250224062e8cf15c49"/>
+</manifest>

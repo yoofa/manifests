@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest>
-  <remote name="origin" fetch="https://github.com/yoofa/" />
-  <default revision="main" remote="origin" sync-j="4" />
+  <remote name="ave" fetch="https://github.com/yoofa/" />
+  <default revision="main" remote="ave" sync-j="4" />
 
   <!-- 映射你的各个 Git 仓库路径 -->
   <project path="base" name="base" revision="master" />
@@ -10,6 +10,7 @@
   <project path="avp" name="avp" revision="master" />
 
   <!-- chromiuim build -->
+  <include name="third_party.xml" />
 </manifest>
 
 <!-- vim:fenc=utf-8

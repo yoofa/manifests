@@ -1,0 +1,60 @@
+#!/usr/bin/env python3
+import os
+import sys
+import subprocess
+import shutil
+
+def run_command(cmd, cwd=None, ignore_errors=False):
+    print(f"==> Running: {' '.join(cmd)}")
+    res = subprocess.run(cmd, cwd=cwd)
+    if res.returncode != 0 and not ignore_errors:
+        print(f"Error executing command: {' '.join(cmd)}", file=sys.stderr)
+        sys.exit(res.returncode)
+
+def main():
+    # Workspace root (where post_sync is executed from or parent directory)
+    workspace_dir = os.getcwd()
+    manifest_dir = os.path.dirname(os.path.abspath(__file__))
+
+    print(f"Starting post-sync setup in {workspace_dir}...")
+
+    # 1. CIPD package extraction
+    ensure_file = os.path.join(manifest_dir, "cipd_manifest.ensure")
+    cipd_bin = shutil.which("cipd")
+    if not cipd_bin:
+        # Check standard depot_tools location
+        home_depot_tools = os.path.expanduser("~/.dotfiles/tools/depot_tools/cipd")
+        if os.path.exists(home_depot_tools):
+            cipd_bin = home_depot_tools
+        elif os.path.exists("third_party/depot_tools/cipd"):
+            cipd_bin = os.path.abspath("third_party/depot_tools/cipd")
+
+    if cipd_bin and os.path.exists(ensure_file):
+        print(f"Using CIPD binary: {cipd_bin}")
+        run_command([cipd_bin, "ensure", "-ensure-file", ensure_file, "-root", workspace_dir])
+    else:
+        print("Warning: CIPD binary or ensure file not found. Skipping CIPD packages.", file=sys.stderr)
+
+    # 2. Update Clang toolchain
+    clang_update = os.path.join(workspace_dir, "tools", "clang", "scripts", "update.py")
+    if os.path.exists(clang_update):
+        run_command([sys.executable, clang_update])
+    else:
+        print("Warning: tools/clang/scripts/update.py not found.", file=sys.stderr)
+
+    # 3. Generate LASTCHANGE version file
+    lastchange_script = os.path.join(workspace_dir, "build", "util", "lastchange.py")
+    lastchange_out = os.path.join(workspace_dir, "build", "util", "LASTCHANGE")
+    if os.path.exists(lastchange_script):
+        run_command([sys.executable, lastchange_script, "-o", lastchange_out])
+
+    # 4. Install Linux sysroot if on Linux
+    if sys.platform.startswith("linux"):
+        sysroot_script = os.path.join(workspace_dir, "build", "linux", "sysroot_scripts", "install-sysroot.py")
+        if os.path.exists(sysroot_script):
+            run_command([sys.executable, sysroot_script, "--arch=amd64"])
+
+    print("✅ Post-sync hooks completed successfully!")
+
+if __name__ == "__main__":
+    main()

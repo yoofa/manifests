@@ -1,17 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest>
   <remote name="ave" fetch="https://github.com/yoofa/" />
+  <remote name="local" fetch=".." />
   <default revision="main" remote="ave" sync-j="4" />
 
-  <!-- 映射你的各个 Git 仓库路径 -->
+  <!-- Build Overrides repository containing workspace root GN files -->
+  <project path="build_overrides" name="build_overrides" remote="local" revision="master">
+    <linkfile src=".gn" dest=".gn" />
+    <linkfile src="BUILD.gn" dest="BUILD.gn" />
+    <linkfile src="project.gni" dest="project.gni" />
+  </project>
+
+  <!-- Core sub-modules -->
   <project path="base" name="base" revision="master" />
   <project path="media" name="media" revision="master" />
   <project path="third_party" name="ave_third_party" />
   <project path="avp" name="avp" revision="master" />
 
-  <!-- chromiuim build -->
+  <!-- chromium build -->
   <include name="third_party.xml" />
 </manifest>
-
-<!-- vim:fenc=utf-8
-  -->

@@ -15,7 +15,9 @@
   <project path="base" name="base" revision="master" />
   <project path="media" name="media" revision="master" />
   <project path="third_party" name="ave_third_party" />
-  <project path="avp" name="avp" revision="master" />
+  <project path="avp" name="avp" revision="master">
+    <linkfile src="avp.gni" dest="avp.gni" />
+  </project>
 
   <!-- chromium build -->
   <include name="third_party.xml" />

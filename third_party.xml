@@ -4,9 +4,9 @@
   <remote name="chromium" fetch="https://chromium.googlesource.com/"/>
   <remote name="android" fetch="https://android.googlesource.com/"/>
   <project path="third_party/openssl" name="yoofa/third_party_openssl" remote="github" revision="cebc6ad07de0de260d41771692b216574c61d677"/>
-  <project path="third_party/utfcpp/src" name="nemtrif/utfcpp" remote="github" revision="main"/>
-  <project path="third_party/libebml/src" name="Matroska-Org/libebml" remote="github" revision="main"/>
-  <project path="third_party/libmatroska/src" name="Matroska-Org/libmatroska" remote="github" revision="main"/>
+  <project path="third_party/utfcpp/src" name="nemtrif/utfcpp" remote="github" revision="master"/>
+  <project path="third_party/libebml/src" name="Matroska-Org/libebml" remote="github" revision="master"/>
+  <project path="third_party/libmatroska/src" name="Matroska-Org/libmatroska" remote="github" revision="master"/>
   <project path="build" name="chromium/src/build" remote="chromium" revision="64e296c42a93fbd27acc9a94713e4289273409b2"/>
   <project path="buildtools" name="chromium/src/buildtools" remote="chromium" revision="a660247d3c14a172b74b8e832ba1066b30183c97"/>
   <project path="testing" name="chromium/src/testing" remote="chromium" revision="63412fdcdfe281e6b9531a5e1086a59c0b9e6909"/>

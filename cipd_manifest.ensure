@@ -2,22 +2,22 @@
 
 
 @Subdir buildtools/linux64
-gn/gn/linux-${{arch}} git_revision:ed1abc107815210dc66ec439542bee2f6cbabc00
+gn/gn/linux-${arch} git_revision:ed1abc107815210dc66ec439542bee2f6cbabc00
 
 @Subdir buildtools/mac
-gn/gn/mac-${{arch}} git_revision:ed1abc107815210dc66ec439542bee2f6cbabc00
+gn/gn/mac-${arch} git_revision:ed1abc107815210dc66ec439542bee2f6cbabc00
 
 @Subdir buildtools/win
 gn/gn/windows-amd64 git_revision:ed1abc107815210dc66ec439542bee2f6cbabc00
 
 @Subdir buildtools/reclient
-infra/rbe/client/${{platform}} re_client_version:0.176.0.8c46330a-gomaip
+infra/rbe/client/${platform} re_client_version:0.176.0.8c46330a-gomaip
 
 @Subdir tools/clang/dsymutil
 chromium/llvm-build-tools/dsymutil M56jPzDv1620Rnm__jTMYS62Zi8rxHVq7yw0qeBFEgkC
 
 @Subdir third_party/ninja
-infra/3pp/tools/ninja/${{platform}} version:3@1.12.1.chromium.4
+infra/3pp/tools/ninja/${platform} version:3@1.12.1.chromium.4
 
 @Subdir third_party/google-java-format/cipd
 chromium/third_party/google-java-format vwy9yNEcAztEM-pQboJifH7_IPdxc5LkhQZMp2XKQ-UC

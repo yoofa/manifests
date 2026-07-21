@@ -108,15 +108,15 @@ def convert_deps_to_manifest(deps_path, output_manifest, output_cipd):
 
         # 提取域名/Prefix 作为 remote_name
         # 示例: https://chromium.googlesource.com/chromium/src/build -> remote: googlesource
-        if "github.com" in git_url:
-            remote_name = "github"
-            base_fetch = "https://github.com/"
-        elif "chromium.googlesource.com" in git_url:
+        if git_url.startswith("https://chromium.googlesource.com/"):
             remote_name = "chromium"
             base_fetch = "https://chromium.googlesource.com/"
-        elif "android.googlesource.com" in git_url:
+        elif git_url.startswith("https://android.googlesource.com/"):
             remote_name = "android"
             base_fetch = "https://android.googlesource.com/"
+        elif git_url.startswith("https://github.com/"):
+            remote_name = "github"
+            base_fetch = "https://github.com/"
         else:
             remote_name = "origin"
             base_fetch = git_url.rsplit("/", 1)[0] + "/"
@@ -176,7 +176,8 @@ def convert_deps_to_manifest(deps_path, output_manifest, output_cipd):
                 if target_path != current_path:
                     f.write(f"\n@Subdir {target_path}\n")
                     current_path = target_path
-                f.write(f"{pkg_name} {pkg_ver}\n")
+                pkg_name_clean = pkg_name.replace("${{", "${").replace("}}", "}")
+                f.write(f"{pkg_name_clean} {pkg_ver}\n")
         print(f"✅ 已生成 {len(cipd_packages)} 个 CIPD 包清单: {output_cipd}")
 
 

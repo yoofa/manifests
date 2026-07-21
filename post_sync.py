@@ -56,6 +56,16 @@ def main():
             f.write("# Generated for repo build compatibility\ngenerate_location_tags = true\n")
         print(f"Generated {gclient_args_path}")
 
+    # 6. Generate dummy .gclient and .gclient_entries to satisfy depot_tools wrapper scripts (like ninja, gn)
+    gclient_path = os.path.join(workspace_dir, ".gclient")
+    with open(gclient_path, "w", encoding="utf-8") as f:
+        f.write('solutions = [{"name": "avp", "url": "https://github.com/yoofa/avp.git", "deps_file": "DEPS", "managed": False}]\n')
+    
+    gclient_entries_path = os.path.join(workspace_dir, ".gclient_entries")
+    with open(gclient_entries_path, "w", encoding="utf-8") as f:
+        f.write('entries = {"avp": "https://github.com/yoofa/avp.git"}\n')
+    print("Generated .gclient and .gclient_entries helper files.")
+
     print("✅ Post-sync hooks completed successfully!")
 
 if __name__ == "__main__":

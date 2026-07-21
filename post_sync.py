@@ -48,11 +48,13 @@ def main():
     if os.path.exists(lastchange_script):
         run_command([sys.executable, lastchange_script, "-o", lastchange_out])
 
-    # 4. Install Linux sysroot if on Linux
-    if sys.platform.startswith("linux"):
-        sysroot_script = os.path.join(workspace_dir, "build", "linux", "sysroot_scripts", "install-sysroot.py")
-        if os.path.exists(sysroot_script):
-            run_command([sys.executable, sysroot_script, "--arch=amd64"])
+    # 5. Generate build/config/gclient_args.gni for Chromium build system compatibility
+    gclient_args_path = os.path.join(workspace_dir, "build", "config", "gclient_args.gni")
+    if not os.path.exists(gclient_args_path):
+        os.makedirs(os.path.dirname(gclient_args_path), exist_ok=True)
+        with open(gclient_args_path, "w", encoding="utf-8") as f:
+            f.write("# Generated for repo build compatibility\ngenerate_location_tags = true\n")
+        print(f"Generated {gclient_args_path}")
 
     print("✅ Post-sync hooks completed successfully!")
 

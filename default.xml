@@ -17,6 +17,7 @@
   <project path="third_party" name="ave_third_party" />
   <project path="avp" name="avp" revision="master">
     <linkfile src="avp.gni" dest="avp.gni" />
+    <linkfile src="test" dest="test" />
   </project>
 
   <!-- chromium build -->

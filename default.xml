@@ -18,9 +18,10 @@
   <project path="third_party" name="ave_third_party" />
   <project path="avp" name="avp" revision="master">
     <linkfile src="avp.gni" dest="avp.gni" />
-    <linkfile src="test" dest="test" />
-    <linkfile src="examples" dest="examples" />
   </project>
+
+  <!-- Test repository -->
+  <project path="test" name="ave_test" remote="local_yoofa" revision="master" />
 
   <!-- Enable post-sync hook -->
   <repo-hooks in-project="build_overrides" enabled-list="post-sync" />

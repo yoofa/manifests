@@ -1,31 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest>
-  <remote name="ave" fetch="https://github.com/yoofa/" />
-  <remote name="local_yoofa" fetch="/work/github.com/yoofa/" />
   <default revision="main" remote="ave" sync-j="4" />
+  <remote name="ave" fetch="https://github.com/yoofa/" />
+
+  <!-- Core sub-modules -->
+  <project path="base" name="base" revision="master" />
+  <project path="media" name="media" revision="master" />
 
   <!-- Build Overrides repository containing workspace root GN files -->
-  <project path="build_overrides" name="build_overrides" remote="local_yoofa" revision="master">
+  <project path="build_overrides" name="ave_build_overrides">
     <linkfile src=".gn" dest=".gn" />
     <linkfile src="BUILD.gn" dest="BUILD.gn" />
     <linkfile src="project.gni" dest="project.gni" />
     <linkfile src="sync.sh" dest="sync.sh" />
   </project>
-
-  <!-- Core sub-modules -->
-  <project path="base" name="base" revision="master" />
-  <project path="media" name="media" revision="master" />
+  <project path="test" name="ave_test" />
   <project path="third_party" name="ave_third_party" />
+
   <project path="avp" name="avp" revision="master">
     <linkfile src="avp.gni" dest="avp.gni" />
   </project>
 
-  <!-- Test repository -->
-  <project path="test" name="ave_test" remote="local_yoofa" revision="master" />
+  <!-- chromium build -->
+  <include name="chromium_deps.xml" />
 
   <!-- Enable post-sync hook -->
-  <repo-hooks in-project="build_overrides" enabled-list="post-sync" />
+  <repo-hooks in-project="ave_build_overrides" enabled-list="post-sync" />
 
-  <!-- chromium build -->
   <include name="third_party.xml" />
+
 </manifest>

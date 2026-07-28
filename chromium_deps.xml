@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest>
+  <notice>Chromium tag: 150.0.7871.63 | Chromium DEPS: https://chromium.googlesource.com/chromium/src/+/refs/tags/150.0.7871.63/DEPS | WebRTC revision: 1f975dfd761af6e5d76d28333191973b258d82a8 | WebRTC DEPS: https://webrtc.googlesource.com/src/+/1f975dfd761af6e5d76d28333191973b258d82a8/DEPS</notice>
+  <remote name="chromium" fetch="https://chromium.googlesource.com/"/>
+  <project path="build" name="chromium/src/build" remote="chromium" revision="d296a9fec6186f2c109758c7d3f93cbef936dfc3"/>
+  <project path="buildtools" name="chromium/src/buildtools" remote="chromium" revision="17495e454aae81b581e8b3caccbb53054509b280"/>
+  <project path="testing" name="chromium/src/testing" remote="chromium" revision="5c19204b6395adfad25f83bbbd56439af9f86f7f"/>
+  <project path="tools" name="chromium/src/tools" remote="chromium" revision="8e4d26ef387bfa4c07e66dd1c7399c3d53ef1451"/>
+  <project path="third_party/depot_tools" name="chromium/tools/depot_tools" remote="chromium" revision="2f9bc10799af5aeb4a0ed903742ad69bb1d0ef75"/>
+  <project path="third_party/clang-format/script" name="external/github.com/llvm/llvm-project/clang/tools/clang-format" remote="chromium" revision="6eddfb5ec5f92127a531eda66c568d3a11e7ec11"/>
+  <project path="third_party/libc++/src" name="external/github.com/llvm/llvm-project/libcxx" remote="chromium" revision="5abc7f839700f0f17338434e1c1c6a8c87c00c11"/>
+  <project path="third_party/libc++abi/src" name="external/github.com/llvm/llvm-project/libcxxabi" remote="chromium" revision="8f11bb1d4438d0239d0dfc1bd9456a9f31629dda"/>
+  <project path="third_party/llvm-libc/src" name="external/github.com/llvm/llvm-project/libc" remote="chromium" revision="be95a36286a288c9437f5ed991720ccece1a6391"/>
+  <project path="third_party/libunwind/src" name="external/github.com/llvm/llvm-project/libunwind" remote="chromium" revision="d6c7a21e978f0adaa43accaad53bc64f0b64f6ec"/>
+  <project path="third_party/googletest/src" name="external/github.com/google/googletest" remote="chromium" revision="4fe3307fb2d9f86d19777c7eb0e4809e9694dde7"/>
+  <project path="third_party/re2/src" name="external/github.com/google/re2" remote="chromium" revision="972a15cedd008d846f1a39b2e88ce48d7f166cbd"/>
+  <project path="third_party/google_benchmark/src" name="external/github.com/google/benchmark" remote="chromium" revision="8abf1e701fbd88c8170f48fe0558247e2e5f8e7d"/>
+  <project path="third_party/google-truth/src" name="external/github.com/google/truth" remote="chromium" revision="b8a897475447dd0b8dfe92515ab7da2c847d7dd0"/>
+  <project path="third_party/jsoncpp/source" name="external/github.com/open-source-parsers/jsoncpp" remote="chromium" revision="d4d072177213b117fb81d4cfda140de090616161"/>
+  <project path="third_party/perfetto" name="external/github.com/google/perfetto" remote="chromium" revision="82ad4b69cbaf64e26c639061b1712756a9cc5e20"/>
+  <project path="third_party/protobuf-javascript/src" name="external/github.com/protocolbuffers/protobuf-javascript" remote="chromium" revision="e6d763860001ba1a76a63adcff5efb12b1c96024"/>
+  <project path="third_party/libsrtp" name="chromium/deps/libsrtp" remote="chromium" revision="cd5d177bf1fde755ddb4c7f0d9ff7693f8b49e5e"/>
+  <project path="third_party/catapult" name="catapult" remote="chromium" revision="2852bb7e91e4995502ffb72b7ed21412ee157914"/>
+  <project path="third_party/ffmpeg" name="chromium/third_party/ffmpeg" remote="chromium" revision="ad41607c61898cf7150e0fb20fe4bbabd44922a3"/>
+  <project path="third_party/nasm" name="chromium/deps/nasm" remote="chromium" revision="525a09a813be0f75b646ee93fc2a31c27b87d722"/>
+  <project path="third_party/libyuv" name="libyuv/libyuv" remote="chromium" revision="de63bd90f4396313f864ad58b65279e7894451a9"/>
+  <project path="third_party/libjpeg_turbo" name="chromium/deps/libjpeg_turbo" remote="chromium" revision="640f254ad0fa03f6b1f29f89b7dd9366f2f6e533"/>
+  <project path="third_party/colorama/src" name="external/colorama" remote="chromium" revision="3de9f013df4b470069d03d250224062e8cf15c49"/>
+</manifest>

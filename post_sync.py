@@ -19,7 +19,10 @@ def main():
     print(f"Starting post-sync setup in {workspace_dir}...")
 
     # 1. CIPD package extraction
-    ensure_file = os.path.join(manifest_dir, "cipd_manifest.ensure")
+    ensure_files = [
+        os.path.join(manifest_dir, "cipd_manifest.ensure"),
+        os.path.join(manifest_dir, "chromium_cipd.ensure"),
+    ]
     cipd_bin = shutil.which("cipd")
     if not cipd_bin:
         # Check standard depot_tools location
@@ -29,11 +32,14 @@ def main():
         elif os.path.exists("third_party/depot_tools/cipd"):
             cipd_bin = os.path.abspath("third_party/depot_tools/cipd")
 
-    if cipd_bin and os.path.exists(ensure_file):
+    if cipd_bin:
         print(f"Using CIPD binary: {cipd_bin}")
-        run_command([cipd_bin, "ensure", "-ensure-file", ensure_file, "-root", workspace_dir])
+        for ensure_file in ensure_files:
+            if os.path.exists(ensure_file):
+                run_command([sys.executable, os.path.join(manifest_dir, "tools", "download_cipd.py"),
+                             ensure_file, "--root", workspace_dir, "--cipd", cipd_bin])
     else:
-        print("Warning: CIPD binary or ensure file not found. Skipping CIPD packages.", file=sys.stderr)
+        print("Warning: CIPD binary not found. Skipping CIPD packages.", file=sys.stderr)
 
     # 2. Update Clang toolchain
     clang_update = os.path.join(workspace_dir, "tools", "clang", "scripts", "update.py")
@@ -80,6 +86,7 @@ def main():
         print(f"Warning: Failed to run repo list: {e}", file=sys.stderr)
 
     # B. Add CIPD subdirectories from cipd_manifest.ensure
+    ensure_file = ensure_files[0]
     if os.path.exists(ensure_file):
         try:
             with open(ensure_file, "r", encoding="utf-8") as f:

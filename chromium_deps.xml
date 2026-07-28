@@ -26,4 +26,5 @@
   <project path="third_party/libyuv" name="libyuv/libyuv" remote="chromium" revision="de63bd90f4396313f864ad58b65279e7894451a9"/>
   <project path="third_party/libjpeg_turbo" name="chromium/deps/libjpeg_turbo" remote="chromium" revision="640f254ad0fa03f6b1f29f89b7dd9366f2f6e533"/>
   <project path="third_party/colorama/src" name="external/colorama" remote="chromium" revision="3de9f013df4b470069d03d250224062e8cf15c49"/>
+  <project path="third_party/compiler-rt/src" name="external/github.com/llvm/llvm-project/compiler-rt" remote="chromium" revision="b7f9fa6b211b362d3ca07ab2043419ebaf75d1d0"/>
 </manifest>

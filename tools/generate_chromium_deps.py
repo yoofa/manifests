@@ -11,7 +11,6 @@ import urllib.request
 import xml.dom.minidom
 import xml.etree.ElementTree as ET
 
-
 PATH_MAPPING = {
     "build": "src/build",
     "buildtools": "src/buildtools",
@@ -37,9 +36,12 @@ PATH_MAPPING = {
     "third_party/libyuv": "src/third_party/libyuv",
     "third_party/libjpeg_turbo": "src/third_party/libjpeg_turbo",
     "third_party/colorama/src": "src/third_party/colorama/src",
+    "third_party/compiler-rt/src": "src/third_party/compiler-rt/src",
 }
 
-CHROMIUM_DEPS_URL = "https://chromium.googlesource.com/chromium/src/+/refs/tags/{tag}/DEPS"
+CHROMIUM_DEPS_URL = (
+    "https://chromium.googlesource.com/chromium/src/+/refs/tags/{tag}/DEPS"
+)
 WEBRTC_DEPS_URL = "https://webrtc.googlesource.com/src/+/{revision}/DEPS"
 
 
@@ -55,8 +57,10 @@ def evaluate(node, variables):
     if isinstance(node, ast.Constant):
         return node.value
     if isinstance(node, ast.Dict):
-        return {evaluate(key, variables): evaluate(value, variables)
-                for key, value in zip(node.keys, node.values)}
+        return {
+            evaluate(key, variables): evaluate(value, variables)
+            for key, value in zip(node.keys, node.values)
+        }
     if isinstance(node, (ast.List, ast.Tuple)):
         return [evaluate(element, variables) for element in node.elts]
     if isinstance(node, ast.Name):
@@ -116,9 +120,9 @@ def remote_for_url(git_url):
     )
     for fetch, name in known_remotes:
         if git_url.startswith(fetch):
-            return name, fetch, git_url[len(fetch):]
+            return name, fetch, git_url[len(fetch) :]
     fetch, name = git_url.rsplit("/", 1)[0] + "/", "origin"
-    return name, fetch, git_url[len(fetch):]
+    return name, fetch, git_url[len(fetch) :]
 
 
 def generate_manifest(webrtc_deps, chromium_tag, webrtc_revision, output_path):
@@ -136,7 +140,9 @@ def generate_manifest(webrtc_deps, chromium_tag, webrtc_revision, output_path):
     for manifest_path, webrtc_path in PATH_MAPPING.items():
         url = dependency_url(dependencies.get(webrtc_path))
         if not url:
-            print(f"warning: {webrtc_path} is not present in WebRTC DEPS", file=sys.stderr)
+            print(
+                f"warning: {webrtc_path} is not present in WebRTC DEPS", file=sys.stderr
+            )
             continue
         git_url, separator, revision = url.rpartition("@")
         if not separator:
@@ -144,25 +150,33 @@ def generate_manifest(webrtc_deps, chromium_tag, webrtc_revision, output_path):
             continue
         remote_name, fetch, project_name = remote_for_url(git_url)
         remotes[remote_name] = fetch
-        projects.append((manifest_path, project_name.removesuffix(".git"), remote_name, revision))
+        projects.append(
+            (manifest_path, project_name.removesuffix(".git"), remote_name, revision)
+        )
 
     for name in sorted(remotes):
         ET.SubElement(manifest, "remote", name=name, fetch=remotes[name])
     for path, name, remote, revision in projects:
-        ET.SubElement(manifest, "project", path=path, name=name, remote=remote,
-                      revision=revision)
+        ET.SubElement(
+            manifest, "project", path=path, name=name, remote=remote, revision=revision
+        )
 
     rendered = xml.dom.minidom.parseString(ET.tostring(manifest, encoding="utf-8"))
     with open(output_path, "w", encoding="utf-8") as output_file:
-        output_file.write(rendered.toprettyxml(indent="  ", encoding="utf-8").decode("utf-8"))
+        output_file.write(
+            rendered.toprettyxml(indent="  ", encoding="utf-8").decode("utf-8")
+        )
     return len(projects)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("chromium_tag", help="Chromium tag, e.g. 150.0.7871.63")
-    parser.add_argument("--output", default="chromium_deps.xml",
-                        help="Output manifest path (default: chromium_deps.xml)")
+    parser.add_argument(
+        "--output",
+        default="chromium_deps.xml",
+        help="Output manifest path (default: chromium_deps.xml)",
+    )
     arguments = parser.parse_args()
 
     tag = urllib.parse.quote(arguments.chromium_tag, safe="._-")
@@ -172,8 +186,9 @@ def main():
     webrtc_revision = get_webrtc_revision(chromium_deps)
     print(f"Using WebRTC revision {webrtc_revision}...", file=sys.stderr)
     webrtc_deps = fetch_gitiles_text(WEBRTC_DEPS_URL.format(revision=webrtc_revision))
-    count = generate_manifest(webrtc_deps, arguments.chromium_tag, webrtc_revision,
-                              arguments.output)
+    count = generate_manifest(
+        webrtc_deps, arguments.chromium_tag, webrtc_revision, arguments.output
+    )
     print(f"Generated {arguments.output} with {count} projects.")
 
 

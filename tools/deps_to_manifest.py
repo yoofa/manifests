@@ -65,7 +65,7 @@ def resolve_var(val, vars_dict):
     return str(val)
 
 
-def convert_deps_to_manifest(deps_path, output_manifest, output_cipd):
+def convert_deps_to_manifest(deps_path, output_manifest):
     deps, vars_dict = parse_deps_file(deps_path)
 
     # 1. 创建 Manifest XML 根节点
@@ -74,16 +74,11 @@ def convert_deps_to_manifest(deps_path, output_manifest, output_cipd):
     # 默认 remotes 映射表，用来提取公共 Prefix
     remotes = {}
     projects = []
-    cipd_packages = []
 
     for path, dep_info in deps.items():
-        # A. 提取 CIPD 依赖
+        # CIPD packages are generated from the Chromium/WebRTC-pinned DEPS by
+        # tools/generate_chromium_cipd_ensure.py, not from this legacy DEPS.
         if isinstance(dep_info, dict) and dep_info.get("dep_type") == "cipd":
-            packages = dep_info.get("packages", [])
-            for pkg in packages:
-                pkg_name = resolve_var(pkg.get("package"), vars_dict)
-                pkg_ver = resolve_var(pkg.get("version"), vars_dict)
-                cipd_packages.append((path, pkg_name, pkg_ver))
             continue
 
         # B. 提取 Git 依赖
@@ -166,27 +161,11 @@ def convert_deps_to_manifest(deps_path, output_manifest, output_cipd):
         f.write(pretty_xml)
     print(f"✅ 已成功转换 {len(projects)} 个 Git 仓库到 Manifest: {output_manifest}")
 
-    # 4. 生成 CIPD .ensure 文件
-    if cipd_packages:
-        with open(output_cipd, "w", encoding="utf-8") as f:
-            f.write("# Auto-generated from DEPS for CIPD\n\n")
-            current_path = None
-            for path, pkg_name, pkg_ver in cipd_packages:
-                target_path = path
-                if target_path != current_path:
-                    f.write(f"\n@Subdir {target_path}\n")
-                    current_path = target_path
-                pkg_name_clean = pkg_name.replace("${{", "${").replace("}}", "}")
-                f.write(f"{pkg_name_clean} {pkg_ver}\n")
-        print(f"✅ 已生成 {len(cipd_packages)} 个 CIPD 包清单: {output_cipd}")
-
-
 if __name__ == "__main__":
     DEPS_FILE = "DEPS"
     MANIFEST_OUT = "third_party.xml"
-    CIPD_OUT = "cipd_manifest.ensure"
 
     if os.path.exists(DEPS_FILE):
-        convert_deps_to_manifest(DEPS_FILE, MANIFEST_OUT, CIPD_OUT)
+        convert_deps_to_manifest(DEPS_FILE, MANIFEST_OUT)
     else:
         print(f"❌ 找不到 {DEPS_FILE} 文件，请检查路径！")

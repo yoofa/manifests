@@ -19,10 +19,7 @@ def main():
     print(f"Starting post-sync setup in {workspace_dir}...")
 
     # 1. CIPD package extraction
-    ensure_files = [
-        os.path.join(manifest_dir, "cipd_manifest.ensure"),
-        os.path.join(manifest_dir, "chromium_cipd.ensure"),
-    ]
+    ensure_files = [os.path.join(manifest_dir, "chromium_webrtc_cipd.ensure")]
     cipd_bin = shutil.which("cipd")
     if not cipd_bin:
         # Check standard depot_tools location
@@ -85,9 +82,10 @@ def main():
     except Exception as e:
         print(f"Warning: Failed to run repo list: {e}", file=sys.stderr)
 
-    # B. Add CIPD subdirectories from cipd_manifest.ensure
-    ensure_file = ensure_files[0]
-    if os.path.exists(ensure_file):
+    # B. Add CIPD subdirectories from the Chromium/WebRTC-pinned ensure file.
+    for ensure_file in ensure_files:
+        if not os.path.exists(ensure_file):
+            continue
         try:
             with open(ensure_file, "r", encoding="utf-8") as f:
                 for line in f:
@@ -95,8 +93,8 @@ def main():
                         subdir = line.split("@Subdir ")[1].strip()
                         if subdir:
                             entries_dict[subdir] = "cipd_package"
-        except Exception as e:
-            print(f"Warning: Failed to parse cipd_manifest.ensure: {e}", file=sys.stderr)
+        except OSError as error:
+            print(f"Warning: Failed to parse {ensure_file}: {error}", file=sys.stderr)
 
     # Write dynamically generated entries to .gclient_entries
     gclient_entries_path = os.path.join(workspace_dir, ".gclient_entries")

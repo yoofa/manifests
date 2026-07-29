@@ -2,6 +2,7 @@
 """Generate the selected Chromium/WebRTC CIPD ensure file for a Chromium tag."""
 
 import argparse
+from pathlib import Path
 import sys
 
 from generate_chromium_deps import (
@@ -13,37 +14,72 @@ from generate_chromium_deps import (
 )
 
 
-# Manifest workspace paths mapped to their WebRTC DEPS keys. Keep this list
-# explicit: WebRTC DEPS also contains optional Android and Fuchsia packages.
+DESCRIPTION_OVERRIDES = {
+    "buildtools/linux64": "GN binary for Linux hosts.",
+    "buildtools/mac": "GN binary for macOS hosts.",
+    "buildtools/win": "GN binary for Windows hosts.",
+    "buildtools/reclient": "Remote-execution client.",
+    "third_party/ninja": "Ninja build tool for the current platform.",
+}
+# Reviewed non-Android CIPD dependencies. Android dependencies are generated
+# by Chromium and are discovered directly from the selected WebRTC DEPS below.
+# Keep this list independent of the local DEPS file, which is not an input to
+# the Chromium/WebRTC CIPD update workflow.
 CIPD_PATH_MAPPING = {
-    "buildtools/third_party/mold/cipd": (
-        "src/buildtools/third_party/mold/cipd", "Mold linker for Linux builds."),
-    "buildtools/linux64": (
-        "src/buildtools/linux64", "GN binary for Linux hosts."),
-    "buildtools/mac": (
-        "src/buildtools/mac", "GN binary for macOS hosts."),
-    "buildtools/win": (
-        "src/buildtools/win", "GN binary for Windows hosts."),
-    "buildtools/reclient": (
-        "src/buildtools/reclient", "Remote-execution client."),
-    "third_party/ninja": (
-        "src/third_party/ninja", "Ninja build tool for the current platform."),
-    "third_party/siso/cipd": (
-        "src/third_party/siso/cipd", "Siso build scheduler for the current platform."),
-    "tools/resultdb": (
-        "src/tools/resultdb", "ResultDB adapter for the current platform."),
-    "third_party/pipewire/linux-amd64": (
-        "src/third_party/pipewire/linux-amd64", "PipeWire runtime and WirePlumber for Linux."),
+    "buildtools/linux64": ("src/buildtools/linux64", DESCRIPTION_OVERRIDES["buildtools/linux64"]),
+    "buildtools/mac": ("src/buildtools/mac", DESCRIPTION_OVERRIDES["buildtools/mac"]),
+    "buildtools/reclient": ("src/buildtools/reclient", DESCRIPTION_OVERRIDES["buildtools/reclient"]),
+    "buildtools/win": ("src/buildtools/win", DESCRIPTION_OVERRIDES["buildtools/win"]),
+    "third_party/android_build_tools/aapt2/cipd": ("src/third_party/android_build_tools/aapt2/cipd", "Android aapt2 build tool."),
+    "third_party/android_build_tools/bundletool/cipd": ("src/third_party/android_build_tools/bundletool/cipd", "Android bundletool."),
+    "third_party/android_build_tools/error_prone/cipd": ("src/third_party/android_build_tools/error_prone/cipd", "Android Error Prone tool."),
+    "third_party/android_build_tools/error_prone_javac/cipd": ("src/third_party/android_build_tools/error_prone_javac/cipd", "Android Error Prone javac tool."),
+    "third_party/android_build_tools/manifest_merger/cipd": ("src/third_party/android_build_tools/manifest_merger/cipd", "Android manifest merger."),
+    "third_party/android_build_tools/nullaway/cipd": ("src/third_party/android_build_tools/nullaway/cipd", "Android NullAway tool."),
+    "third_party/android_sdk/public": ("src/third_party/android_sdk/public", "Android SDK."),
+    "third_party/android_toolchain/ndk": ("src/third_party/android_toolchain/ndk", "Android NDK toolchain."),
+    "third_party/androidx/cipd": ("src/third_party/androidx/cipd", "AndroidX dependencies."),
+    "third_party/google-java-format/cipd": ("src/third_party/google-java-format/cipd", "Google Java Format."),
+    "third_party/jdk/current": ("src/third_party/jdk/current", "Current JDK."),
+    "third_party/jdk11": ("src/third_party/jdk11", "JDK 11 compatibility toolchain."),
+    "third_party/kotlin_stdlib/cipd": ("src/third_party/kotlin_stdlib/cipd", "Kotlin standard library."),
+    "third_party/kotlinc/current": ("src/third_party/kotlinc/current", "Kotlin compiler."),
+    "third_party/ninja": ("src/third_party/ninja", DESCRIPTION_OVERRIDES["third_party/ninja"]),
+    "third_party/r8/cipd": ("src/third_party/r8/cipd", "Android R8 optimizer."),
+    "third_party/r8/d8/cipd": ("src/third_party/r8/d8/cipd", "Android D8 dexer."),
+    "third_party/turbine/cipd": ("src/third_party/turbine/cipd", "Turbine Java compiler."),
+    "tools/clang/dsymutil": ("src/tools/clang/dsymutil", "macOS dSYM utility."),
 }
 
 
-def package_lines(dependencies):
-    """Yield destination path, package, and version for selected CIPD entries."""
+def classify_cipd_paths(dependencies):
+    """Split reviewed local paths into current and no-longer-upstream entries."""
+    migrated = []
+    not_migrated = []
     for destination, (webrtc_path, description) in CIPD_PATH_MAPPING.items():
         entry = dependencies.get(webrtc_path)
         if not isinstance(entry, dict) or entry.get("dep_type") != "cipd":
-            print(f"warning: {webrtc_path} is not a CIPD dependency", file=sys.stderr)
+            not_migrated.append((destination, webrtc_path))
             continue
+        migrated.append((destination, webrtc_path, description, entry, "explicit"))
+    for webrtc_path, entry in sorted(dependencies.items()):
+        if not (webrtc_path.startswith("src/third_party/android_deps/")
+                and isinstance(entry, dict) and entry.get("dep_type") == "cipd"):
+            continue
+        destination = webrtc_path.removeprefix("src/")
+        migrated.append((
+            destination,
+            webrtc_path,
+            "Android dependency generated by Chromium's android_deps tooling.",
+            entry,
+            "generated_android",
+        ))
+    return migrated, not_migrated
+
+
+def package_lines(migrated):
+    """Yield destination path, package, and version for migrated CIPD entries."""
+    for destination, webrtc_path, description, entry, _source in migrated:
         for package in entry.get("packages", []):
             package_name = package.get("package")
             version = package.get("version")
@@ -57,6 +93,7 @@ def package_lines(dependencies):
 
 def write_ensure(webrtc_deps, chromium_tag, webrtc_revision, output_path):
     _, dependencies = parse_deps(webrtc_deps)
+    migrated, not_migrated = classify_cipd_paths(dependencies)
     lines = [
         "# Generated; do not edit package versions manually.",
         f"# Chromium tag: {chromium_tag}",
@@ -67,7 +104,7 @@ def write_ensure(webrtc_deps, chromium_tag, webrtc_revision, output_path):
     ]
     count = 0
     current_destination = None
-    for destination, description, package_name, version in package_lines(dependencies):
+    for destination, description, package_name, version in package_lines(migrated):
         if destination != current_destination:
             if current_destination is not None:
                 lines.append("")
@@ -80,14 +117,81 @@ def write_ensure(webrtc_deps, chromium_tag, webrtc_revision, output_path):
         lines.append("")
     with open(output_path, "w", encoding="utf-8") as output_file:
         output_file.write("\n".join(lines))
-    return count
+    return count, migrated, not_migrated
+
+
+def write_migration_report(chromium_tag, webrtc_revision, migrated, not_migrated,
+                           output_path):
+    """Document which reviewed local DEPS paths still exist upstream."""
+    lines = [
+        "# Chromium/WebRTC CIPD migration report",
+        "",
+        f"- Chromium tag: `{chromium_tag}`",
+        f"- Chromium DEPS: {CHROMIUM_DEPS_URL.format(tag=chromium_tag)}",
+        f"- WebRTC revision: `{webrtc_revision}`",
+        f"- WebRTC DEPS: {WEBRTC_DEPS_URL.format(revision=webrtc_revision)}",
+        f"- Explicit non-Android paths reviewed: {len(CIPD_PATH_MAPPING)}",
+        f"- Explicit paths migrated to the generated ensure file: "
+        f"{sum(source == 'explicit' for *_entry, source in migrated)}",
+        f"- Android paths discovered directly from WebRTC DEPS: "
+        f"{sum(source == 'generated_android' for *_entry, source in migrated)}",
+        f"- Not migrated because the path is absent from this WebRTC DEPS: {len(not_migrated)}",
+        "",
+        "## Explicitly migrated",
+        "",
+        "These paths are present in the selected WebRTC DEPS. Their package versions "
+        "are written to `chromium_webrtc_cipd.ensure`.",
+        "",
+        "| Workspace path | WebRTC DEPS path | Packages |",
+        "| --- | --- | ---: |",
+    ]
+    lines.extend(
+        f"| `{destination}` | `{webrtc_path}` | {len(entry.get('packages', []))} |"
+        for destination, webrtc_path, _description, entry, source in migrated
+        if source == "explicit"
+    )
+    lines.extend((
+        "",
+        "## Android dependencies discovered from WebRTC DEPS",
+        "",
+        "These paths are generated by Chromium's `android_deps` tooling. They are "
+        "not maintained in `CIPD_PATH_MAPPING`; all CIPD entries under "
+        "`src/third_party/android_deps/` are included automatically for the selected "
+        "WebRTC revision.",
+        "",
+        "| Workspace path | WebRTC DEPS path | Packages |",
+        "| --- | --- | ---: |",
+    ))
+    lines.extend(
+        f"| `{destination}` | `{webrtc_path}` | {len(entry.get('packages', []))} |"
+        for destination, webrtc_path, _description, entry, source in migrated
+        if source == "generated_android"
+    )
+    lines.extend((
+        "",
+        "## Not migrated",
+        "",
+        "These reviewed paths do not exist as CIPD entries in the selected WebRTC "
+        "DEPS, so they are intentionally excluded rather than retaining stale versions.",
+        "",
+        "| Workspace path | Expected WebRTC DEPS path |",
+        "| --- | --- |",
+    ))
+    lines.extend(
+        f"| `{destination}` | `{webrtc_path}` |"
+        for destination, webrtc_path in not_migrated
+    )
+    lines.append("")
+    Path(output_path).write_text("\n".join(lines), encoding="utf-8")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("chromium_tag", help="Chromium tag, e.g. 150.0.7871.63")
-    parser.add_argument("--output", default="chromium_cipd.ensure",
-                        help="Output ensure file (default: chromium_cipd.ensure)")
+    parser.add_argument("--output", default="chromium_webrtc_cipd.ensure",
+                        help="Output ensure file (default: chromium_webrtc_cipd.ensure)")
+    parser.add_argument("--report", default="chromium_webrtc_cipd_migration.md",
+                        help="Migration report path (default: chromium_webrtc_cipd_migration.md)")
     arguments = parser.parse_args()
 
     chromium_deps = fetch_gitiles_text(
@@ -95,9 +199,13 @@ def main():
     webrtc_revision = get_webrtc_revision(chromium_deps)
     webrtc_deps = fetch_gitiles_text(
         WEBRTC_DEPS_URL.format(revision=webrtc_revision))
-    count = write_ensure(webrtc_deps, arguments.chromium_tag, webrtc_revision,
-                         arguments.output)
+    count, migrated, not_migrated = write_ensure(
+        webrtc_deps, arguments.chromium_tag, webrtc_revision, arguments.output)
+    write_migration_report(arguments.chromium_tag, webrtc_revision, migrated,
+                           not_migrated, arguments.report)
     print(f"Generated {arguments.output} with {count} CIPD packages.")
+    print(f"Generated {arguments.report}: {len(migrated)} migrated, "
+          f"{len(not_migrated)} not migrated.")
 
 
 if __name__ == "__main__":

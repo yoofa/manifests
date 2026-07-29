@@ -104,14 +104,9 @@ def collect_deps(webrtc_deps, chromium_deps):
         dependencies[destination] = entry
         sources[destination] = "WebRTC Android DEPS"
 
-    # gclient makes its standard host variables available. This variable is
-    # not guaranteed for a non-Chromium solution, but is required by the
-    # upstream clang-format GCS conditions.
+    # `checkout_*` variables are gclient built-ins. They must be selected via
+    # `.gclient` target_os, not overridden in this generated DEPS file.
     variables = {
-        "checkout_android": True,
-        "checkout_linux": True,
-        "checkout_mac": True,
-        "checkout_win": True,
         "non_git_source": True,
     }
     return variables, dependencies, sources, missing

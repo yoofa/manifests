@@ -14,10 +14,6 @@ gclient_gn_args = [
 
 vars = {
   'android_ndk_version': Str('2@30.0.14608247'),
-  'checkout_android': True,
-  'checkout_linux': True,
-  'checkout_mac': True,
-  'checkout_win': True,
   'generate_location_tags': True,
   'non_git_source': True,
 }

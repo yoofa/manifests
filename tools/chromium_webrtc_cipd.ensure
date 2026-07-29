@@ -60,6 +60,10 @@ chromium/third_party/android_toolchain/android_toolchain version:2@30.0.14608247
 @Subdir third_party/androidx/cipd
 chromium/third_party/androidx xi2oatapY83vUaMbIWuQxcs2w7cMtXo_u50-A4uHR9QC
 
+# Google Java Format.
+@Subdir third_party/google-java-format/cipd
+chromium/third_party/google-java-format vwy9yNEcAztEM-pQboJifH7_IPdxc5LkhQZMp2XKQ-UC
+
 # Current JDK.
 @Subdir third_party/jdk/current
 chromium/third_party/jdk/linux-amd64 2iiuF-nKDH3moTImx2op4WTRetbfhzKoZhH7Xo44zGsC

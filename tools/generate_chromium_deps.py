@@ -34,6 +34,7 @@ PATH_MAPPING = {
     "third_party/ffmpeg": "src/third_party/ffmpeg",
     "third_party/nasm": "src/third_party/nasm",
     "third_party/libyuv": "src/third_party/libyuv",
+    "third_party/libpfm4/src": "src/third_party/libpfm4/src",
     "third_party/libjpeg_turbo": "src/third_party/libjpeg_turbo",
     "third_party/colorama/src": "src/third_party/colorama/src",
     "third_party/compiler-rt/src": "src/third_party/compiler-rt/src",
@@ -138,8 +139,21 @@ def remote_for_url(git_url):
     return name, fetch, git_url[len(fetch) :]
 
 
-def generate_manifest(webrtc_deps, chromium_tag, webrtc_revision, output_path):
-    _, dependencies = parse_deps(webrtc_deps)
+def find_dependency(webrtc_dependencies, chromium_dependencies, path):
+    """Return a DEPS entry, preferring WebRTC over Chromium."""
+    entry = webrtc_dependencies.get(path)
+    if entry is not None:
+        return entry, "WebRTC"
+    entry = chromium_dependencies.get(path)
+    if entry is not None:
+        return entry, "Chromium"
+    return None, None
+
+
+def generate_manifest(webrtc_deps, chromium_deps, chromium_tag, webrtc_revision,
+                      output_path):
+    _, webrtc_dependencies = parse_deps(webrtc_deps)
+    _, chromium_dependencies = parse_deps(chromium_deps)
     manifest = ET.Element("manifest")
     ET.SubElement(manifest, "notice").text = (
         f"Chromium tag: {chromium_tag} | "
@@ -150,16 +164,21 @@ def generate_manifest(webrtc_deps, chromium_tag, webrtc_revision, output_path):
     remotes = {}
     projects = []
 
-    for manifest_path, webrtc_path in PATH_MAPPING.items():
-        url = dependency_url(dependencies.get(webrtc_path))
+    for manifest_path, deps_path in PATH_MAPPING.items():
+        entry, source = find_dependency(
+            webrtc_dependencies, chromium_dependencies, deps_path)
+        url = dependency_url(entry)
         if not url:
             print(
-                f"warning: {webrtc_path} is not present in WebRTC DEPS", file=sys.stderr
+                f"warning: {deps_path} is not present in WebRTC or Chromium DEPS",
+                file=sys.stderr,
             )
             continue
+        if source == "Chromium":
+            print(f"Using Chromium DEPS fallback for {deps_path}.", file=sys.stderr)
         git_url, separator, revision = url.rpartition("@")
         if not separator:
-            print(f"warning: {webrtc_path} is not pinned: {url}", file=sys.stderr)
+            print(f"warning: {deps_path} is not pinned: {url}", file=sys.stderr)
             continue
         remote_name, fetch, project_name = remote_for_url(git_url)
         remotes[remote_name] = fetch
@@ -200,7 +219,8 @@ def main():
     print(f"Using WebRTC revision {webrtc_revision}...", file=sys.stderr)
     webrtc_deps = fetch_gitiles_text(WEBRTC_DEPS_URL.format(revision=webrtc_revision))
     count = generate_manifest(
-        webrtc_deps, arguments.chromium_tag, webrtc_revision, arguments.output
+        webrtc_deps, chromium_deps, arguments.chromium_tag, webrtc_revision,
+        arguments.output
     )
     print(f"Generated {arguments.output} with {count} projects.")
 

@@ -2,6 +2,7 @@
 """Generate the selected Chromium/WebRTC CIPD ensure file for a Chromium tag."""
 
 import argparse
+import json
 from pathlib import Path
 import sys
 
@@ -11,6 +12,7 @@ from generate_chromium_deps import (
     fetch_gitiles_text,
     get_webrtc_revision,
     parse_deps,
+    parse_gclient_gn_args,
 )
 
 
@@ -185,13 +187,40 @@ def write_migration_report(chromium_tag, webrtc_revision, migrated, not_migrated
     Path(output_path).write_text("\n".join(lines), encoding="utf-8")
 
 
+def gn_literal(value):
+    if isinstance(value, bool):
+        return str(value).lower()
+    if isinstance(value, str):
+        return json.dumps(value)
+    if isinstance(value, (int, float)):
+        return str(value)
+    raise ValueError(f"Unsupported GN argument value: {value!r}")
+
+
+def write_gclient_args(webrtc_deps, chromium_tag, webrtc_revision, output_path):
+    """Generate the GNI arguments prescribed by the pinned WebRTC DEPS."""
+    arguments = parse_gclient_gn_args(webrtc_deps)
+    lines = [
+        "# Generated from the Chromium/WebRTC-pinned DEPS; do not edit.",
+        f"# Chromium tag: {chromium_tag}",
+        f"# WebRTC revision: {webrtc_revision}",
+        "",
+    ]
+    lines.extend(f"{name} = {gn_literal(value)}" for name, value in arguments)
+    lines.append("")
+    Path(output_path).write_text("\n".join(lines), encoding="utf-8")
+    return len(arguments)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("chromium_tag", help="Chromium tag, e.g. 150.0.7871.63")
-    parser.add_argument("--output", default="chromium_webrtc_cipd.ensure",
-                        help="Output ensure file (default: chromium_webrtc_cipd.ensure)")
+    parser.add_argument("--output", default="tools/chromium_webrtc_cipd.ensure",
+                        help="Output ensure file (default: tools/chromium_webrtc_cipd.ensure)")
     parser.add_argument("--report", default="chromium_webrtc_cipd_migration.md",
                         help="Migration report path (default: chromium_webrtc_cipd_migration.md)")
+    parser.add_argument("--gclient-args-output", default="tools/gclient_args.gni",
+                        help="GNI output path (default: tools/gclient_args.gni)")
     arguments = parser.parse_args()
 
     chromium_deps = fetch_gitiles_text(
@@ -203,9 +232,12 @@ def main():
         webrtc_deps, arguments.chromium_tag, webrtc_revision, arguments.output)
     write_migration_report(arguments.chromium_tag, webrtc_revision, migrated,
                            not_migrated, arguments.report)
+    args_count = write_gclient_args(webrtc_deps, arguments.chromium_tag,
+                                    webrtc_revision, arguments.gclient_args_output)
     print(f"Generated {arguments.output} with {count} CIPD packages.")
     print(f"Generated {arguments.report}: {len(migrated)} migrated, "
           f"{len(not_migrated)} not migrated.")
+    print(f"Generated {arguments.gclient_args_output} with {args_count} GN arguments.")
 
 
 if __name__ == "__main__":

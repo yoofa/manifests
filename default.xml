@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest>
-  <default revision="main" remote="ave" sync-j="4" />
+  <default revision="main" remote="ave"/>
   <remote name="ave" fetch="https://github.com/yoofa/" />
 
   <!-- Core sub-modules -->
@@ -12,14 +12,12 @@
     <linkfile src="repo/.gn" dest=".gn" />
     <linkfile src="repo/BUILD.gn" dest="BUILD.gn" />
     <linkfile src="repo/project.gni" dest="project.gni" />
-    <linkfile src="repo/sync.sh" dest="sync.sh" />
+    <linkfile src="repo/sync" dest="sync.sh" />
   </project>
   <project path="test" name="ave_test" />
-  <project path="third_party" name="ave_third_party" />
 
-  <project path="avp" name="avp" revision="master">
-    <linkfile src="avp.gni" dest="avp.gni" />
-  </project>
+  <project path="third_party" name="ave_third_party" />
+  <project path="avp" name="avp" revision="master" />
 
   <!-- chromium build -->
   <include name="chromium_deps.xml" />

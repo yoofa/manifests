@@ -1,0 +1,6 @@
+# Generated from the Chromium/WebRTC-pinned DEPS; do not edit.
+# Chromium tag: 150.0.7871.63
+# WebRTC revision: 1f975dfd761af6e5d76d28333191973b258d82a8
+
+android_ndk_version = "2@30.0.14608247"
+generate_location_tags = true

@@ -94,6 +94,19 @@ def parse_deps(text):
     return variables, dependencies
 
 
+def parse_gclient_gn_args(text):
+    """Return gclient GN argument names and their values from a DEPS file."""
+    variables, _ = parse_deps(text)
+    for statement in ast.parse(text).body:
+        if not isinstance(statement, ast.Assign) or len(statement.targets) != 1:
+            continue
+        target = statement.targets[0]
+        if isinstance(target, ast.Name) and target.id == "gclient_gn_args":
+            names = evaluate(statement.value, variables)
+            return [(name, variables[name]) for name in names if name in variables]
+    return []
+
+
 def dependency_url(entry):
     if isinstance(entry, str):
         return entry

@@ -45,6 +45,7 @@ CIPD_DEPS_PATH_MAPPING = {
 # These are workspace-relative because this generated DEPS is copied to the
 # workspace root, whereas upstream Chromium spells the same paths with src/.
 RECURSEDEPS = ["buildtools", "third_party/instrumented_libs"]
+GCLIENT_GN_ARGS_FILE = "build/config/gclient_args.gni"
 HOOKS = [
     {
         "name": "install_linux_sysroot",
@@ -57,6 +58,13 @@ HOOKS = [
         ],
     },
 ]
+
+
+class DepsExpression:
+    """A DEPS expression that must be emitted without Python string quoting."""
+
+    def __init__(self, expression):
+        self.expression = expression
 
 
 def entry_for_type(webrtc_dependencies, chromium_dependencies, deps_path, dep_type):
@@ -111,6 +119,8 @@ def collect_deps(webrtc_deps, chromium_deps):
 
 def format_value(value, indent=0):
     """Format DEPS values one field per line for reviewable generated files."""
+    if isinstance(value, DepsExpression):
+        return [value.expression]
     if isinstance(value, dict):
         lines = ["{"]
         for key, nested_value in sorted(value.items()):
@@ -158,6 +168,9 @@ def write_deps(chromium_tag, webrtc_revision, webrtc_deps, chromium_deps,
     if not gclient_gn_args:
         gclient_gn_args = parse_gclient_gn_args(chromium_deps)
     variables.update(gclient_gn_args)
+    if "android_ndk_version" in variables:
+        variables["android_ndk_version"] = DepsExpression(
+            f"Str({variables['android_ndk_version']!r})")
 
     lines = [
         "# Generated from Chromium/WebRTC DEPS; do not edit.",
@@ -166,6 +179,8 @@ def write_deps(chromium_tag, webrtc_revision, webrtc_deps, chromium_deps,
         f"# WebRTC revision: {webrtc_revision}",
         f"# WebRTC DEPS: {WEBRTC_DEPS_URL.format(revision=webrtc_revision)}",
         "# This file intentionally excludes Git dependencies; repo manages those.",
+        "",
+        f"gclient_gn_args_file = {GCLIENT_GN_ARGS_FILE!r}",
         "",
     ]
     lines.extend(format_assignment(

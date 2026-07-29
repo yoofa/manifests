@@ -5,13 +5,15 @@
 # WebRTC DEPS: https://webrtc.googlesource.com/src/+/1f975dfd761af6e5d76d28333191973b258d82a8/DEPS
 # This file intentionally excludes Git dependencies; repo manages those.
 
+gclient_gn_args_file = 'build/config/gclient_args.gni'
+
 gclient_gn_args = [
   'android_ndk_version',
   'generate_location_tags',
 ]
 
 vars = {
-  'android_ndk_version': '2@30.0.14608247',
+  'android_ndk_version': Str('2@30.0.14608247'),
   'checkout_android': True,
   'checkout_linux': True,
   'checkout_mac': True,

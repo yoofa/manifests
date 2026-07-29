@@ -27,16 +27,34 @@ DESCRIPTION_OVERRIDES = {
 # Keep this list independent of the local DEPS file, which is not an input to
 # the Chromium/WebRTC CIPD update workflow.
 CIPD_PATH_MAPPING = {
+    # gn in buildtools
     "buildtools/linux64": (
         "src/buildtools/linux64",
         DESCRIPTION_OVERRIDES["buildtools/linux64"],
     ),
     "buildtools/mac": ("src/buildtools/mac", DESCRIPTION_OVERRIDES["buildtools/mac"]),
+    "buildtools/win": ("src/buildtools/win", DESCRIPTION_OVERRIDES["buildtools/win"]),
+    # clang-foramt in buildtools
+    "buildtools/win-format": (
+        "src/buildtools/win-format",
+        "clang-format for win",
+    ),
+    "buildtools/mac-format": (
+        "src/buildtools/mac-format",
+        "clang-format for mac",
+    ),
+    "buildtools/mac_arm64-format": (
+        "src/buildtools/mac_arm64-format",
+        "clang-format for mac arm",
+    ),
+    "buildtools/linux-format": (
+        "src/buildtools/linux-format",
+        "clang-format for linux",
+    ),
     "buildtools/reclient": (
         "src/buildtools/reclient",
         DESCRIPTION_OVERRIDES["buildtools/reclient"],
     ),
-    "buildtools/win": ("src/buildtools/win", DESCRIPTION_OVERRIDES["buildtools/win"]),
     "third_party/android_build_tools/aapt2/cipd": (
         "src/third_party/android_build_tools/aapt2/cipd",
         "Android aapt2 build tool.",

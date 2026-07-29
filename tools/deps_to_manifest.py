@@ -77,7 +77,7 @@ def convert_deps_to_manifest(deps_path, output_manifest):
 
     for path, dep_info in deps.items():
         # CIPD packages are generated from the Chromium/WebRTC-pinned DEPS by
-        # tools/generate_chromium_cipd_ensure.py, not from this legacy DEPS.
+        # tools/generate_chromium_webrtc_deps.py, not from this legacy DEPS.
         if isinstance(dep_info, dict) and dep_info.get("dep_type") == "cipd":
             continue
 

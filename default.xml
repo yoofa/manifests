@@ -9,10 +9,9 @@
 
   <!-- Build Overrides repository containing workspace root GN files -->
   <project path="build_overrides" name="ave_build_overrides">
-    <linkfile src="repo/.gn" dest=".gn" />
-    <linkfile src="repo/BUILD.gn" dest="BUILD.gn" />
-    <linkfile src="repo/project.gni" dest="project.gni" />
-    <linkfile src="repo/sync" dest="sync.sh" />
+    <linkfile src="root/.gn" dest=".gn" />
+    <linkfile src="root/BUILD.gn" dest="BUILD.gn" />
+    <linkfile src="root/project.gni" dest="project.gni" />
   </project>
   <project path="test" name="ave_test" />
 

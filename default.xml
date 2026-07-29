@@ -4,8 +4,8 @@
   <remote name="ave" fetch="https://github.com/yoofa/" />
 
   <!-- Core sub-modules -->
-  <project path="base" name="base" revision="master" />
-  <project path="media" name="media" revision="master" />
+  <project path="base" name="base" />
+  <project path="media" name="media" />
 
   <!-- Build Overrides repository containing workspace root GN files -->
   <project path="build_overrides" name="ave_build_overrides">
@@ -16,7 +16,7 @@
   <project path="test" name="ave_test" />
 
   <project path="third_party" name="ave_third_party" />
-  <project path="avp" name="avp" revision="master" />
+  <project path="avp" name="avp" />
 
   <!-- chromium build -->
   <include name="chromium_deps.xml" />

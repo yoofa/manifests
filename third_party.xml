@@ -7,4 +7,6 @@
   <project path="third_party/utfcpp/src" name="nemtrif/utfcpp" remote="github" revision="master"/>
   <project path="third_party/libebml/src" name="Matroska-Org/libebml" remote="github" revision="master"/>
   <project path="third_party/libmatroska/src" name="Matroska-Org/libmatroska" remote="github" revision="master"/>
+
+  <project path="third_party/mdns/src" name="mjansson/mdns" remote="github" revision="main"/>
 </manifest>

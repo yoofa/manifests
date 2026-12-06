@@ -9,4 +9,5 @@
   <project path="third_party/libmatroska/src" name="Matroska-Org/libmatroska" remote="github" revision="master"/>
 
   <project path="third_party/mdns/src" name="mjansson/mdns" remote="github" revision="main"/>
+  <project path="third_party/playfair/src" name="EstebanKubata/playfair" remote="github" revision="96c232ed7e65cccfbd1eae8e0d70e7179799290d"/>
 </manifest>

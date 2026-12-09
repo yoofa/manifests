@@ -10,4 +10,8 @@
   <project path="third_party/mdns/src" name="mjansson/mdns" remote="github" revision="main"/>
   <project path="third_party/playfair/src" name="EstebanKubata/playfair" remote="github" revision="96c232ed7e65cccfbd1eae8e0d70e7179799290d"/>
   <project path="third_party/libxml/src" name="GNOME/libxml2" remote="github" revision="96498992efa48d52b0e8b83058bd88dbdaf153c1"/>
+  <project path="third_party/freetype/src" name="freetype/freetype" remote="github" revision="37515cf56ba3349656049edbed89ffc6f6466f2d"/>
+  <project path="third_party/fribidi/src" name="fribidi/fribidi" remote="github" revision="15393e4937aa95bcf865d92143735746aeb654fa"/>
+  <project path="third_party/harfbuzz/src" name="harfbuzz/harfbuzz" remote="github" revision="b42511e071162fe76102f613a6ccc009726c99af"/>
+  <project path="third_party/libass/src" name="libass/libass" remote="github" revision="4a05d8127f525943ebf45fdc6497c9e665947f0d"/>
 </manifest>
